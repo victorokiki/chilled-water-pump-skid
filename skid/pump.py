@@ -98,7 +98,7 @@ def suction(basis: Basis, layout: Layout = Layout()) -> Suction:
     """NPSH available. The expansion tank joins at the pump suction, so the pressure there is set by the fill, at any flow."""
     w = water(basis.return_c)  # the pumps sit upstream of the chiller, in the return water
     gauge = w.density * G * (basis.highest_point_m - basis.pump_elevation_m) / 1000 + basis.top_pressure_kpa
-    before_eye = sum(loss.kpa for loss in skid_losses(basis, layout) if loss.item.startswith(("Suction tee", "Suction pipe", "Suction diffuser")))
+    before_eye = sum(loss.kpa for loss in skid_losses(basis, layout) if loss.item.startswith(("Suction tee", "Suction pipe", "Suction strainer")))
 
     def head(kpa: float) -> float:
         return kpa * 1000 / (w.density * G)

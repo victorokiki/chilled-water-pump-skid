@@ -26,7 +26,7 @@ class Basis:
     coil_kpa: float = 45.0
     control_valve_kpa: float = 40.0
     air_separator_kpa: float = 7.0
-    suction_diffuser_kpa: float = 10.0  # clean strainer; a real selection gives this from the manufacturer's curve
+    suction_strainer_kpa: float = 10.0  # clean Y-strainer; a real selection gives this from the manufacturer's curve
 
     # Pipe routes, metres one way (assumed layout)
     plant_route_m: float = 12.0  # skid to chiller and to the riser, in the plant room

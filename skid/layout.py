@@ -17,13 +17,13 @@ class Layout:
     pump_discharge: Pipe = Pipe(3.0)
     reducer_angle_deg: float = 30.0
 
-    # Lengths of straight pipe in one pump's path, metres
-    suction_header_m: float = 1.2  # inlet to the farther pump's branch
-    suction_branch_m: float = 0.9
-    discharge_branch_m: float = 1.1
-    discharge_header_m: float = 1.2
+    # Lengths of straight pipe in the worst pump's path, metres, as measured on the model (a test keeps them equal)
+    suction_header_m: float = 1.32  # air separator to the farther pump's branch
+    suction_branch_m: float = 0.14  # header stub; the rest of the branch is valve, strainer and connector
+    discharge_branch_m: float = 0.76  # riser above the valves, then across to the header
+    discharge_header_m: float = 1.85  # nearer pump's branch to the outlet flange
 
     # Frame
     pump_spacing_m: float = 1.1  # centre to centre
     frame_length_m: float = 2.6
-    frame_width_m: float = 2.2
+    frame_width_m: float = 2.4  # pump and motor baseplates are 1.5 m long

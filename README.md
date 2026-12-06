@@ -2,9 +2,11 @@
 
 Design of a duty/standby pump skid for the chilled-water loop of a six-storey office building in Vancouver: pipe sizing, pump head, motor, suction margin and yearly energy, then a 3D model, drawings and a parts list.
 
-> **A design case, not a built project.** The building is invented. The cooling load and the pressure drops of the chiller, coils and valves are typical allowances, not data from selected equipment. The pump curve is generic until a catalogue pump is chosen. Every assumption is in [`skid/basis.py`](skid/basis.py).
+> **A design case, not a built project.** The building is invented. The cooling load and the pressure drops of the chiller, coils and valves are typical allowances, not data from selected equipment. The pump curve is generic until a catalogue pump is chosen, and the pumps, motors and valves in the model are envelopes of the right size, not a maker's design. Every assumption is in [`skid/basis.py`](skid/basis.py).
 
-## Results so far
+![The skid from the front: air separator, suction header, two pumps and the discharge header](cad/render-iso.png)
+
+## Results
 
 | | |
 | --- | --- |
@@ -16,33 +18,49 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 | Suction margin | 38 m of NPSH available, against an assumed 5 m required |
 | Power at half flow | 29.8 % of design power. ASHRAE 90.1 asks for 30 % or less: a narrow pass, sensitive to the control setpoint |
 | Yearly pump energy | 4,890 kWh with variable speed, 9,930 kWh at constant speed |
+| Skid | 2.6 × 2.4 m on a C6 channel frame, 1.81 m high; 25 kPa of the head is lost inside it |
 
 ## How it works
 
 - **Water properties** from IAPWS-IF97 ([`water.py`](skid/water.py)).
 - **Pipe friction** by Darcy-Weisbach with the Colebrook equation; **fittings** by Crane TP-410's K = n·fT method; pipes sized for at most 400 Pa/m (ASHRAE Handbook, Fundamentals, ch. 22) and 3 m/s ([`pipes.py`](skid/pipes.py)).
-- **Head** as the sum of losses round the index circuit, the skid's own losses with one pump running, and the equipment allowances ([`system.py`](skid/system.py)). The skid's sizes and lengths live in [`layout.py`](skid/layout.py), which the 3D model will also read.
+- **Head** as the sum of losses round the index circuit, the skid's own losses with one pump running, and the equipment allowances ([`system.py`](skid/system.py)). The skid's sizes and lengths live in [`layout.py`](skid/layout.py), which the 3D model also reads; a test keeps the pipe lengths in the hydraulics equal to those measured on the model.
 - **Pump, motor, NPSH and energy** with the affinity laws, a constant differential pressure at the remote coil, the AHRI 550/590 load weighting and the chiller's minimum flow ([`pump.py`](skid/pump.py)).
+- **3D model** in build123d ([`model.py`](skid/model.py)): 60 named parts, ASME B16.5 Class 150 flanges, an inline air separator, Y-strainers, rubber connectors, spring check valves and gear-operated butterfly valves. A test checks that no two parts run into each other.
+- **General-arrangement drawing** on A3 at 1:25, projected from the model ([`drawing.py`](skid/drawing.py)).
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| [`cad/pump-skid.step`](cad/pump-skid.step) | The 3D model, for SolidWorks, Inventor, FreeCAD or any CAD program |
+| [`cad/general-arrangement.svg`](cad/general-arrangement.svg), [`.dxf`](cad/general-arrangement.dxf) | The drawing; the DXF opens in AutoCAD |
+| [`cad/pump-skid.glb`](cad/pump-skid.glb) | The model with colours, for rendering and web viewers |
+| [`cad/render-iso.png`](cad/render-iso.png), [`render-rear.png`](cad/render-rear.png) | Renders from Blender ([`cad/render.py`](cad/render.py)) |
 
 ## Run it
 
 ```bash
 python -m venv .venv
-.venv/bin/pip install -e ".[dev]"      # Windows: .venv\Scripts\pip
+.venv/bin/pip install -e ".[dev,cad]"      # Windows: .venv\Scripts\pip
 .venv/bin/python -m pytest
+.venv/bin/python -m skid.model             # STEP and glTF, a few seconds
+.venv/bin/python -m skid.drawing           # SVG and DXF, about 90 seconds
+blender --background --factory-startup --python cad/render.py -- iso 128
 ```
 
-43 tests check the code against hand calculations, Crane's friction factors and the rules it claims to meet.
+47 tests check the code against hand calculations, Crane's friction factors and the rules it claims to meet, and the model against itself and the hydraulics.
 
 ## Still to do
 
-1. 3D model and general-arrangement drawing, from `layout.py`.
-2. Renders.
-3. Parts list and cost estimate.
-4. Calculation report with the pump and system curves.
-5. A catalogue pump selection to replace the generic curve.
+1. Parts list and cost estimate, from the model's named parts.
+2. Calculation report with the pump and system curves.
+3. A catalogue pump selection to replace the generic curve, then the pump's certified dimensions in the model.
+4. Pressure gauges, drain and vent valves on the model.
 
 ## What it does not claim
 
 - No code compliance beyond the checks shown: the ASHRAE 90.1 part-load rule is checked, but the motor size at which it applies depends on the edition the jurisdiction adopts, which is not checked here.
 - No structural, seismic or vibration-isolation design of the frame.
+- The check valves are drawn as spring checks but costed in the hydraulics as swing checks, which lose more: a conservative stand-in until one is selected.
+- The variable-speed drives are assumed to be wall-mounted near the skid, so they are not on it.

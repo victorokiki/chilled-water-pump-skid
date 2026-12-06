@@ -71,10 +71,11 @@ def skid_losses(basis: Basis, layout: Layout = Layout()) -> list[Loss]:
         Loss("Suction header", h.label, ls, pipe_pa(h, layout.suction_header_m) / 1000),
         Loss("Suction tee into the branch", b.label, ls, b.fitting_k("tee_branch") * vp(b) / 1000),
         Loss("Suction pipe and isolating valve", b.label, ls, (pipe_pa(b, layout.suction_branch_m) + b.fitting_k("butterfly_valve") * vp(b)) / 1000),
-        Loss("Suction diffuser (allowance)", "", ls, basis.suction_diffuser_kpa),
+        Loss("Suction strainer (allowance)", "", ls, basis.suction_strainer_kpa),
         Loss("Discharge expander", f"{d.label} to {b.label}", ls, reducer_k(d, b, layout.reducer_angle_deg, expanding=True) * vp(d) / 1000),
+        # The check valve is costed as a swing check (100 fT), a conservative stand-in until a spring check is selected.
         Loss("Discharge check and isolating valves", b.label, ls, (b.fitting_k("swing_check_valve") + b.fitting_k("butterfly_valve")) * vp(b) / 1000),
-        Loss("Discharge pipe", b.label, ls, pipe_pa(b, layout.discharge_branch_m) / 1000),
+        Loss("Discharge pipe and elbow", b.label, ls, (pipe_pa(b, layout.discharge_branch_m) + b.fitting_k("elbow_90_long_radius") * vp(b)) / 1000),
         Loss("Discharge tee into the header", b.label, ls, b.fitting_k("tee_branch") * vp(b) / 1000),
         Loss("Discharge header", h.label, ls, pipe_pa(h, layout.discharge_header_m) / 1000),
         Loss("Air separator (allowance)", "", ls, basis.air_separator_kpa),
