@@ -20,8 +20,8 @@ TEXT = 3.0  # mm on the sheet
 VIEWS = {
     # name: (look from, look up, sheet centre, axes (u, v) of the model shown across and up)
     "PLAN": ((0, 0, 1), (0, 1, 0), (-120, 70), ("X", "Y")),
-    "FRONT ELEVATION": ((0, -1, 0), (0, 0, 1), (-120, -28), ("X", "Z")),
-    "SIDE ELEVATION": ((1, 0, 0), (0, 0, 1), (-10, -28), ("Y", "Z")),
+    "FRONT ELEVATION": ((0, -1, 0), (0, 0, 1), (-120, -24), ("X", "Z")),
+    "SIDE ELEVATION": ((1, 0, 0), (0, 0, 1), (-10, -24), ("Y", "Z")),
 }
 
 
