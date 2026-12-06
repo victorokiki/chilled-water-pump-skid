@@ -22,6 +22,7 @@ from build123d import (
     Plane,
     PolarLocations,
     Pos,
+    Rot,
     Torus,
     Vector,
     export_gltf,
@@ -351,18 +352,23 @@ class Skid:
         self.pipe_lengths["discharge header"] = length - x1
 
     def supports(self, discharge_z: float) -> None:
-        """Square-tube stands. The discharge stands sit in front of the suction header and reach back over it."""
+        """Square-tube stands (80 x 80 x 6 mm). The discharge stands sit in front of the suction header and reach back over it."""
+
+        def tube(width: float, height: float, length: float, align=MIN) -> Part:  # hollow, wall 6 mm
+            return Box(width, height, length, align=align) - Box(width - 12, height - 12, length, align=align)
+
         r = self.layout.header.outside_m * 500
         y, base_z = self.header_y, self.frame_top
         for x in (1150.0, self.pump_xs[1] + 150):
             top = self.shaft_z - r - 10
-            stand = Pos(x, y, base_z) * (Box(200, 200, 12, align=MIN) + Box(80, 80, top - base_z, align=MIN))
+            stand = Pos(x, y, base_z) * (Box(200, 200, 12, align=MIN) + tube(80, 80, top - base_z))
             self.add("Pipe support, suction header", "frame", stand + Pos(x, y, top) * Box(120, 200, 10, align=MIN))
         for x in (1450.0, 2300.0):
             top = discharge_z - r - 10
             post_y = 70.0  # base plate flush with the front of the frame
-            stand = Pos(x, post_y, base_z) * (Box(140, 140, 12, align=MIN) + Box(80, 80, top - base_z, align=MIN))
-            arm = Pos(x, post_y - 40, top - 80) * Box(80, y - post_y + 100, 80, align=(Align.CENTER, Align.MIN, Align.MIN))
+            stand = Pos(x, post_y, base_z) * (Box(140, 140, 12, align=MIN) + tube(80, 80, top - base_z))
+            arm_len = y - post_y + 100
+            arm = Pos(x, post_y - 40 + arm_len / 2, top - 40) * Rot(90, 0, 0) * tube(80, 80, arm_len, align=(Align.CENTER, Align.CENTER, Align.CENTER))
             self.add("Pipe support, discharge header", "frame", stand + arm + Pos(x, y, top) * Box(120, 200, 10, align=MIN))
 
     # Output -------------------------------------------------------------------------------------------

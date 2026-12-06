@@ -19,6 +19,7 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 | Power at half flow | 29.8 % of design power. ASHRAE 90.1 asks for 30 % or less: a narrow pass, sensitive to the control setpoint |
 | Yearly pump energy | 4,890 kWh with variable speed, 9,930 kWh at constant speed |
 | Skid | 2.6 × 2.4 m on a C6 channel frame, 1.81 m high; 25 kPa of the head is lost inside it |
+| Cost to build | About CA$70,000 in a shop (likely CA$47,000 to CA$88,000), before tax; the two pump packages are half the materials. A planning estimate from retail prices, not a quote |
 
 ## How it works
 
@@ -28,6 +29,7 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 - **Pump, motor, NPSH and energy** with the affinity laws, a constant differential pressure at the remote coil, the AHRI 550/590 load weighting and the chiller's minimum flow ([`pump.py`](skid/pump.py)).
 - **3D model** in build123d ([`model.py`](skid/model.py)): 60 named parts, ASME B16.5 Class 150 flanges, an inline air separator, Y-strainers, rubber connectors, spring check valves and gear-operated butterfly valves. A test checks that no two parts run into each other.
 - **General-arrangement drawing** on A3 at 1:25, projected from the model ([`drawing.py`](skid/drawing.py)).
+- **Parts list and cost estimate** taken from the model ([`bom.py`](skid/bom.py)): counts, pipe lengths and steel weights come from its parts; prices are dated retail listings with their sources, or marked as assumptions; shop hours are assumptions at a rate built from the BC median pipefitter wage.
 
 ## Files
 
@@ -37,6 +39,8 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 | [`cad/general-arrangement.svg`](cad/general-arrangement.svg), [`.dxf`](cad/general-arrangement.dxf) | The drawing; the DXF opens in AutoCAD |
 | [`cad/pump-skid.glb`](cad/pump-skid.glb) | The model with colours, for rendering and web viewers |
 | [`cad/render-iso.png`](cad/render-iso.png), [`render-rear.png`](cad/render-rear.png) | Renders from Blender ([`cad/render.py`](cad/render.py)) |
+| [`docs/parts-list.md`](docs/parts-list.md), [`cad/parts-list.csv`](cad/parts-list.csv) | Parts list, also as a spreadsheet |
+| [`docs/cost-estimate.md`](docs/cost-estimate.md) | Cost estimate with every price's source |
 
 ## Run it
 
@@ -46,17 +50,17 @@ python -m venv .venv
 .venv/bin/python -m pytest
 .venv/bin/python -m skid.model             # STEP and glTF, a few seconds
 .venv/bin/python -m skid.drawing           # SVG and DXF, about 90 seconds
+.venv/bin/python -m skid.bom               # parts list and cost estimate
 blender --background --factory-startup --python cad/render.py -- iso 128
 ```
 
-47 tests check the code against hand calculations, Crane's friction factors and the rules it claims to meet, and the model against itself and the hydraulics.
+55 tests check the code against hand calculations, Crane's friction factors and the rules it claims to meet, the model against itself and the hydraulics, and the parts list against the model.
 
 ## Still to do
 
-1. Parts list and cost estimate, from the model's named parts.
-2. Calculation report with the pump and system curves.
-3. A catalogue pump selection to replace the generic curve, then the pump's certified dimensions in the model.
-4. Pressure gauges, drain and vent valves on the model.
+1. Calculation report with the pump and system curves.
+2. A catalogue pump selection to replace the generic curve, then the pump's certified dimensions and a distributor price.
+3. Pressure gauges, drain and vent valves on the model, and in the parts list.
 
 ## What it does not claim
 
