@@ -14,6 +14,8 @@ from .water import G, P_ATM, water
 
 MOTOR_HP = (1, 1.5, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50)  # NEMA standard ratings
 HP_KW = 0.7457
+# NEMA Premium nominal full-load efficiency, 4-pole enclosed (TEFC) motors (NEMA MG 1, table 12-12)
+MOTOR_EFFICIENCY = {3: 0.895, 5: 0.895, 7.5: 0.917, 10: 0.917, 15: 0.924, 20: 0.930}
 
 
 @dataclass(frozen=True)
@@ -53,6 +55,10 @@ def motor_hp(basis: Basis, layout: Layout = Layout()) -> float:
     return next(hp for hp in MOTOR_HP if hp * HP_KW >= worst)
 
 
+def motor_efficiency(basis: Basis, layout: Layout = Layout()) -> float:
+    return MOTOR_EFFICIENCY[motor_hp(basis, layout)]
+
+
 @dataclass(frozen=True)
 class Operating:
     flow_share: float
@@ -67,14 +73,14 @@ def variable_speed(basis: Basis, flow_share: float, layout: Layout = Layout()) -
     c, q = curve(basis, layout), design_flow_m3s(basis) * flow_share
     head = system_head_kpa(basis, flow_share, layout)
     n = c.speed_for(q, head)
-    kw = c.shaft_kw(q, n) / (basis.motor_efficiency * basis.drive_efficiency)
+    kw = c.shaft_kw(q, n) / (motor_efficiency(basis, layout) * basis.drive_efficiency)
     return Operating(flow_share, q * 1000, head, n, c.efficiency(q, n), kw)
 
 
 def constant_speed(basis: Basis, flow_share: float, layout: Layout = Layout()) -> Operating:
     """Full speed, with the control valves throttling away the extra head."""
     c, q = curve(basis, layout), design_flow_m3s(basis) * flow_share
-    return Operating(flow_share, q * 1000, c.head_kpa(q), 1.0, c.efficiency(q), c.shaft_kw(q) / basis.motor_efficiency)
+    return Operating(flow_share, q * 1000, c.head_kpa(q), 1.0, c.efficiency(q), c.shaft_kw(q) / motor_efficiency(basis, layout))
 
 
 def power_at_half_flow(basis: Basis, layout: Layout = Layout()) -> float:

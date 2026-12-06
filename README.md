@@ -2,7 +2,7 @@
 
 Design of a duty/standby pump skid for the chilled-water loop of a six-storey office building in Vancouver: pipe sizing, pump head, motor, suction margin and yearly energy, then a 3D model, drawings and a parts list.
 
-> **A design case, not a built project.** The building is invented. The cooling load and the pressure drops of the chiller, coils and valves are typical allowances, not data from selected equipment. The pump curve is generic until a catalogue pump is chosen, and the pumps, motors and valves in the model are envelopes of the right size, not a maker's design. Every assumption is in [`skid/basis.py`](skid/basis.py).
+> **A design case, not a built project.** The building is invented. Its cooling load is calculated in the building's [HVAC design](../office-hvac-design); the pressure drops of the chiller, coils and valves are typical allowances, not data from selected equipment. The pump curve is generic until a catalogue pump is chosen, and the pumps, motors and valves in the model are envelopes of the right size, not a maker's design. Every assumption is in [`skid/basis.py`](skid/basis.py).
 
 ![The skid from the front: air separator, suction header, two pumps and the discharge header](cad/render-iso.png)
 
@@ -10,15 +10,15 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 
 | | |
 | --- | --- |
-| Cooling load | 350 kW, 7 °C supply, 13 °C return |
-| Design flow | 13.9 L/s (50 m³/h) |
-| Pump head | 22.5 m (221 kPa), round the path to the top-floor air handler |
+| Cooling load | 269 kW, 7 °C supply, 13 °C return: the six air handlers' coils, from the HVAC design (it was an assumed 350 kW before that design existed) |
+| Design flow | 10.7 L/s (38.5 m³/h) |
+| Pump head | 20.4 m (200 kPa), round the path to the top-floor air handler |
 | Pipe sizes | 4 in mains and pump branches, 6 in skid headers, 2 in to each air handler |
-| Motor | 7.5 hp (5.5 kW), never overloaded out to 120 % of design flow |
+| Motor | 5 hp (3.7 kW), never overloaded out to 120 % of design flow |
 | Suction margin | 38 m of NPSH available, against an assumed 5 m required |
-| Power at half flow | 29.8 % of design power. ASHRAE 90.1 asks for 30 % or less: a narrow pass, sensitive to the control setpoint |
-| Yearly pump energy | 4,890 kWh with variable speed, 9,930 kWh at constant speed |
-| Skid | 2.6 × 2.4 m on a C6 channel frame, 1.81 m high; 25 kPa of the head is lost inside it |
+| Power at half flow | 15.9 % of design power with the remote pressure setpoint reset down as the load falls (assumed), against the 30 % ASHRAE 90.1 asks for. Held at a fixed setpoint it would be 31.9 %, and fail |
+| Yearly pump energy | 2,340 kWh with the setpoint reset, 3,650 kWh at a fixed setpoint, 7,090 kWh at constant speed |
+| Skid | 2.6 × 2.4 m on a C6 channel frame, 1.81 m high; 22 kPa of the head is lost inside it |
 | Cost to build | About CA$70,000 in a shop (likely CA$47,000 to CA$88,000), before tax; the two pump packages are half the materials. A planning estimate from retail prices, not a quote |
 
 ## How it works
@@ -26,7 +26,7 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 - **Water properties** from IAPWS-IF97 ([`water.py`](skid/water.py)).
 - **Pipe friction** by Darcy-Weisbach with the Colebrook equation; **fittings** by Crane TP-410's K = n·fT method; pipes sized for at most 400 Pa/m (ASHRAE Handbook, Fundamentals, ch. 22) and 3 m/s ([`pipes.py`](skid/pipes.py)).
 - **Head** as the sum of losses round the index circuit, the skid's own losses with one pump running, and the equipment allowances ([`system.py`](skid/system.py)). The skid's sizes and lengths live in [`layout.py`](skid/layout.py), which the 3D model also reads; a test keeps the pipe lengths in the hydraulics equal to those measured on the model.
-- **Pump, motor, NPSH and energy** with the affinity laws, a constant differential pressure at the remote coil, the AHRI 550/590 load weighting and the chiller's minimum flow ([`pump.py`](skid/pump.py)).
+- **Pump, motor, NPSH and energy** with the affinity laws, the differential pressure at the remote coil (fixed, or reset with the square of the flow down to 40 % of its design value), NEMA Premium motor efficiencies, the AHRI 550/590 load weighting and the chiller's minimum flow ([`pump.py`](skid/pump.py)).
 - **3D model** in build123d ([`model.py`](skid/model.py)): 60 named parts, ASME B16.5 Class 150 flanges, an inline air separator, Y-strainers, rubber connectors, spring check valves and gear-operated butterfly valves. A test checks that no two parts run into each other.
 - **General-arrangement drawing** on A3 at 1:25, projected from the model ([`drawing.py`](skid/drawing.py)).
 - **Parts list and cost estimate** taken from the model ([`bom.py`](skid/bom.py)): counts, pipe lengths and steel weights come from its parts; prices are dated retail listings with their sources, or marked as assumptions; shop hours are assumptions at a rate built from the BC median pipefitter wage.
@@ -54,7 +54,7 @@ python -m venv .venv
 blender --background --factory-startup --python cad/render.py -- iso 128
 ```
 
-55 tests check the code against hand calculations, Crane's friction factors and the rules it claims to meet, the model against itself and the hydraulics, and the parts list against the model.
+56 tests check the code against hand calculations, Crane's friction factors and the rules it claims to meet, the model against itself and the hydraulics, and the parts list against the model.
 
 ## Still to do
 

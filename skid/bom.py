@@ -8,12 +8,14 @@ cad/parts-list.csv.
 """
 
 import csv
+import dataclasses
 import math
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
 from .model import Skid
+from .pump import motor_hp
 
 USD_TO_CAD = 1.40  # assumed exchange rate: set it to the day's rate
 STEEL_KG_PER_MM3 = 7.85e-6
@@ -43,10 +45,10 @@ class Item:
 
 CATALOGUE: dict[str, Item] = {
     "pump": Item(
-        "Pump package: end-suction pump, 7.5 hp 1800 rpm motor, coupling, guard and baseplate",
+        "Pump package: end-suction pump, 1800 rpm motor, coupling, guard and baseplate",
         "4 x 3 in assumed; select from a catalogue",
         "each",
-        Price(5000, 8863, 9093, "Bell & Gossett e-1510 2.5BB, 7.5 hp, new list (Zoro); low end is a used Armstrong 4030 3x2x10, 7.5 hp (Genemco); high adds the delivery surcharge",
+        Price(5000, 8863, 9093, "Bell & Gossett e-1510 2.5BB, 7.5 hp, new list (Zoro), used for the 5 hp pump: no 5 hp e-1510 price found, and the 10 hp lists for less ($8,528); low end is a used Armstrong 4030, 7.5 hp (Genemco); high adds the delivery surcharge",
               "https://www.zoro.com/bell-gossett-base-mounted-pump-series-e-1510-e1510-25bb-213t-s/i/G316141241/"),
     ),
     "air_separator": Item(
@@ -181,7 +183,7 @@ def quantities(skid: Skid | None = None) -> dict[str, float]:
             q["channel"] += _length_m(shape) / M_PER_FT
         elif n.startswith(("lifting lug", "pipe support")):
             q["plate"] += shape.volume * STEEL_KG_PER_MM3
-        elif n.startswith("pump") and n.endswith(("motor, 7.5 hp, 4-pole", "coupling guard", "baseplate")):
+        elif n.startswith("pump") and (" motor, " in n or n.endswith(("coupling guard", "baseplate"))):
             q["included"] += 1
         # Not bought separately: the connectors' steel flanges and the air separator's own nozzle.
 
@@ -276,8 +278,10 @@ ORDER = ["pump", "air_separator", "check_4", "butterfly_4", "strainer_4", "flex_
 
 
 def estimate(skid: Skid | None = None) -> Estimate:
+    skid = skid or Skid().build()
     q = quantities(skid)
-    lines = [Line(k, CATALOGUE[k], q[k]) for k in ORDER if q.get(k)]
+    pump = dataclasses.replace(CATALOGUE["pump"], spec=f"{CATALOGUE['pump'].spec}; {motor_hp(skid.basis, skid.layout):g} hp motor, as calculated")
+    lines = [Line(k, pump if k == "pump" else CATALOGUE[k], q[k]) for k in ORDER if q.get(k)]
     return Estimate(lines, tasks(q))
 
 

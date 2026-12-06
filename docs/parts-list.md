@@ -4,7 +4,7 @@ Generated from the 3D model by `python -m skid.bom`. Do not edit by hand.
 
 | # | Item | Size and specification | Quantity |
 | --- | --- | --- | --- |
-| 1 | Pump package: end-suction pump, 7.5 hp 1800 rpm motor, coupling, guard and baseplate | 4 x 3 in assumed; select from a catalogue | 2 |
+| 1 | Pump package: end-suction pump, 1800 rpm motor, coupling, guard and baseplate | 4 x 3 in assumed; select from a catalogue; 5 hp motor, as calculated | 2 |
 | 2 | Air separator, inline, flanged | 6 in, ASME, Class 125 | 1 |
 | 3 | Check valve, spring-loaded, globe style, flanged | 4 in, cast iron, Class 125 | 2 |
 | 4 | Butterfly valve, lug, gear operator | 4 in, ductile iron, EPDM seat, 200 psi | 4 |

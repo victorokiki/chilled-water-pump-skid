@@ -30,8 +30,10 @@ from build123d import (
     revolve,
 )
 
+from .basis import Basis
 from .layout import Layout
 from .pipes import Pipe
+from .pump import motor_hp
 
 MIN = (Align.CENTER, Align.CENTER, Align.MIN)
 
@@ -155,6 +157,7 @@ def elbow(nps: float) -> Part:
 @dataclass
 class Skid:
     layout: Layout = field(default_factory=Layout)
+    basis: Basis = field(default_factory=Basis)
     parts: list[tuple[str, str, Part]] = field(default_factory=list)  # (name, colour group, shape)
     pipe_lengths: dict[str, float] = field(default_factory=dict)  # straight pipe in one pump's path, mm
 
@@ -281,7 +284,7 @@ class Skid:
         motor += Pos(0, 1030, 0) * along_y * Cylinder(138, 100, align=MIN)
         motor += Pos(0, 720, 175) * Box(150, 160, 110)
         motor += Pos(0, 805, -215) * Box(240, 300, 170)
-        self.add(f"Pump {i} motor, 7.5 hp, 4-pole", "motor", Pos(x, y, z) * motor)
+        self.add(f"Pump {i} motor, {motor_hp(self.basis, self.layout):g} hp, 4-pole", "motor", Pos(x, y, z) * motor)
 
         plate = Pos(0, 470, -315) * Box(560, 1500, 30)
         self.add(f"Pump {i} baseplate", "frame", Pos(x, y, z) * plate)

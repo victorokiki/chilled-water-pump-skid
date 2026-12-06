@@ -1,5 +1,8 @@
 """The design basis: every input in one place, each marked as sourced or assumed.
 
+The cooling load comes from the office's HVAC design (../office-hvac-design): EnergyPlus zone loads for the same
+six-storey Vancouver building, plus outdoor air, moisture and fan heat at its six air handlers.
+
 The building is a design case, not a real project. A real job takes the load from a load calculation and the
 equipment pressure drops from the selected chiller, coils and valves; here they are typical allowances.
 """
@@ -13,7 +16,7 @@ class Basis:
     location: str = "Vancouver, BC"
     floors: int = 6
     floor_height_m: float = 4.0
-    cooling_load_kw: float = 350.0  # about 100 tons; one air handler per floor shares it equally
+    cooling_load_kw: float = 269.3  # the six air handlers' coils together, from the HVAC design (about 77 tons)
     supply_c: float = 7.0
     return_c: float = 13.0
 
@@ -49,9 +52,13 @@ class Basis:
     pump_efficiency_bep: float = 0.72
     duty_flow_share_of_bep: float = 0.95  # duty point just left of best efficiency, inside the preferred region
     shutoff_head_ratio: float = 1.25  # shut-off head / duty head, typical of an end-suction pump
-    motor_efficiency: float = 0.917  # NEMA Premium nominal, 7.5 hp (5.5 kW) 4-pole enclosed motor
     drive_efficiency: float = 0.97
     npsh_required_m: float = 5.0  # generous for this pump size; replaced by the catalogue NPSH3
+
+    # Control: the differential pressure held at the farthest coil is reset down as the load falls, so its valve stays
+    # nearly open (assumed). Modelled as the setpoint following the square of the flow, never below 40 % of its design value.
+    setpoint_reset: bool = True
+    setpoint_floor: float = 0.40
 
     @property
     def mean_c(self) -> float:

@@ -110,6 +110,8 @@ def control_setpoint_kpa(basis: Basis) -> float:
 
 
 def system_head_kpa(basis: Basis, flow_share: float, layout: Layout = Layout()) -> float:
-    """Head the system needs at a share of design flow, with the remote differential pressure held constant."""
-    fixed = control_setpoint_kpa(basis)
-    return fixed + (design_head_kpa(basis, layout) - fixed) * flow_share**2
+    """Head the system needs at a share of design flow. The differential pressure at the remote coil is held constant,
+    or reset down with the flow when the basis says so."""
+    setpoint = control_setpoint_kpa(basis)
+    held = setpoint * max(flow_share**2, basis.setpoint_floor) if basis.setpoint_reset else setpoint
+    return held + (design_head_kpa(basis, layout) - setpoint) * flow_share**2
