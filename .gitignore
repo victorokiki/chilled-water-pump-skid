@@ -6,3 +6,8 @@ __pycache__/
 cad/*.bak
 cad/autocad/*
 !cad/autocad/draw.lsp
+cad/solidworks/build/
+cad/solidworks/*-params.txt
+cad/solidworks/PerformanceLog.txt
+cad/solidworks/*Lift on four lugs*
+cad/solidworks/~$*

@@ -1,0 +1,83 @@
+{
+  "loads_kg": {
+    "load_cross_220": 432.5,
+    "load_cross_1250": 300.0,
+    "load_cross_1900": 300.0,
+    "load_front": 447.2
+  },
+  "assumed": {
+    "pump_package_kg": 300.0,
+    "air_separator_kg": 150.0,
+    "lift_factor": 2.0
+  },
+  "applied_N": 34409.0,
+  "reaction_N": 34410.0,
+  "channels": {
+    "front": {
+      "max_MPa": 259.8,
+      "max_at_mm": [
+        51.0,
+        51.0,
+        148.0
+      ],
+      "clear_of_joints_MPa": 44.1,
+      "clear_at_mm": [
+        2154.0,
+        10.0,
+        14.0
+      ]
+    },
+    "load_cross_220": {
+      "max_MPa": 203.9,
+      "max_at_mm": [
+        2548.0,
+        246.0,
+        3.0
+      ],
+      "clear_of_joints_MPa": 42.9,
+      "clear_at_mm": [
+        556.0,
+        204.0,
+        14.0
+      ]
+    },
+    "load_cross_1250": {
+      "max_MPa": 207.4,
+      "max_at_mm": [
+        2548.0,
+        1276.0,
+        4.0
+      ],
+      "clear_of_joints_MPa": 33.6,
+      "clear_at_mm": [
+        1340.0,
+        1224.0,
+        152.0
+      ]
+    },
+    "load_cross_1900": {
+      "max_MPa": 150.4,
+      "max_at_mm": [
+        52.0,
+        1926.0,
+        3.0
+      ],
+      "clear_of_joints_MPa": 33.2,
+      "clear_at_mm": [
+        2160.0,
+        1884.0,
+        139.0
+      ]
+    }
+  },
+  "peak_von_mises_MPa": 606.4,
+  "peak_node": 334157,
+  "peak_at_mm": [
+    2549.0,
+    194.0,
+    149.0
+  ],
+  "max_displacement_mm": 2.8,
+  "yield_MPa": 250.0,
+  "clear_mm": 250.0
+}
