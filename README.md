@@ -6,6 +6,8 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 
 ![The skid from the front: air separator, suction header, two pumps and the discharge header](cad/render-iso.png)
 
+![Sheet 1 of the AutoCAD drawings: general arrangement with plan, elevations, pictorial view and parts list](docs/drawings/sheet-1-general-arrangement.png)
+
 ## Results
 
 | | |
@@ -28,7 +30,8 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 - **Head** as the sum of losses round the index circuit, the skid's own losses with one pump running, and the equipment allowances ([`system.py`](skid/system.py)). The skid's sizes and lengths live in [`layout.py`](skid/layout.py), which the 3D model also reads; a test keeps the pipe lengths in the hydraulics equal to those measured on the model.
 - **Pump, motor, NPSH and energy** with the affinity laws, the differential pressure at the remote coil (fixed, or reset with the square of the flow down to 40 % of its design value), NEMA Premium motor efficiencies, the AHRI 550/590 load weighting and the chiller's minimum flow ([`pump.py`](skid/pump.py)).
 - **3D model** in build123d ([`model.py`](skid/model.py)): 60 named parts, ASME B16.5 Class 150 flanges, an inline air separator, Y-strainers, rubber connectors, spring check valves and gear-operated butterfly valves. A test checks that no two parts run into each other.
-- **General-arrangement drawing** on A3 at 1:25, projected from the model ([`drawing.py`](skid/drawing.py)).
+- **Drawings in AutoCAD** ([`autocad.py`](skid/autocad.py), [`draw.lsp`](cad/autocad/draw.lsp)): two A3 sheets in one DWG. Sheet 1 is the general arrangement at 1:25, with plan, elevations, a pictorial view, a parts list counted from the model and balloons pointing at the parts; sheet 2 is the base frame's fabrication drawing, with a section, details at 1:5 and a cut list. Python projects the model's views and sorts each line onto a layer by the part it came from; an AutoLISP script run by AutoCAD's core console does the drafting: layers and linetypes, dimension styles, dimensions, centre lines, a title block with attributes, hatching, paper-space layouts with scaled viewports, and the plots.
+- **A first general-arrangement drawing** made without AutoCAD, projected from the model with build123d ([`drawing.py`](skid/drawing.py)).
 - **Parts list and cost estimate** taken from the model ([`bom.py`](skid/bom.py)): counts, pipe lengths and steel weights come from its parts; prices are dated retail listings with their sources, or marked as assumptions; shop hours are assumptions at a rate built from the BC median pipefitter wage.
 
 ## Files
@@ -36,7 +39,9 @@ Design of a duty/standby pump skid for the chilled-water loop of a six-storey of
 | File | What it is |
 | --- | --- |
 | [`cad/pump-skid.step`](cad/pump-skid.step) | The 3D model, for SolidWorks, Inventor, FreeCAD or any CAD program |
-| [`cad/general-arrangement.svg`](cad/general-arrangement.svg), [`.dxf`](cad/general-arrangement.dxf) | The drawing; the DXF opens in AutoCAD |
+| [`cad/pump-skid.dwg`](cad/pump-skid.dwg) | The AutoCAD drawing: layouts GA (sheet 1) and FRAME (sheet 2) |
+| [`cad/pump-skid-drawings.pdf`](cad/pump-skid-drawings.pdf) | Both sheets as a PDF; [sheet 1](docs/drawings/sheet-1-general-arrangement.png) and [sheet 2](docs/drawings/sheet-2-base-frame.png) as images |
+| [`cad/general-arrangement.svg`](cad/general-arrangement.svg), [`.dxf`](cad/general-arrangement.dxf) | The first drawing, made without AutoCAD |
 | [`cad/pump-skid.glb`](cad/pump-skid.glb) | The model with colours, for rendering and web viewers |
 | [`cad/render-iso.png`](cad/render-iso.png), [`render-rear.png`](cad/render-rear.png) | Renders from Blender ([`cad/render.py`](cad/render.py)) |
 | [`docs/parts-list.md`](docs/parts-list.md), [`cad/parts-list.csv`](cad/parts-list.csv) | Parts list, also as a spreadsheet |
@@ -50,11 +55,12 @@ python -m venv .venv
 .venv/bin/python -m pytest
 .venv/bin/python -m skid.model             # STEP and glTF, a few seconds
 .venv/bin/python -m skid.drawing           # SVG and DXF, about 90 seconds
+.venv/bin/python -m skid.autocad           # DWG, PDF and PNGs; Windows with AutoCAD 2027, a few minutes
 .venv/bin/python -m skid.bom               # parts list and cost estimate
 blender --background --factory-startup --python cad/render.py -- iso 128
 ```
 
-56 tests check the code against hand calculations, Crane's friction factors and the rules it claims to meet, the model against itself and the hydraulics, and the parts list against the model.
+61 tests check the code against hand calculations, Crane's friction factors and the rules it claims to meet, the model against itself and the hydraulics, and the parts lists against the model.
 
 ## Still to do
 

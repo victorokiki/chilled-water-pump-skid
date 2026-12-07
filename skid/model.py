@@ -45,8 +45,9 @@ FLANGE = {
     6.0: (279.4, 25.4, 241.3, 8, 22.4),
 }
 
-# AISC C6x10.5 channel: depth, flange width, web, flange thickness, mm
-CHANNEL = (152.4, 48.8, 5.1, 8.7)
+# AISC C6x10.5 channel: depth, flange width, web, flange thickness, mm (6.00, 2.034, 0.314, 0.343 in). Square corners:
+# the flange slope and root radii are left out.
+CHANNEL = (152.4, 51.7, 8.0, 8.7)
 
 COLOURS = {
     "frame": Color(0.18, 0.32, 0.55),

@@ -30,7 +30,7 @@ Generated from the 3D model by `python -m skid.bom`. Do not edit by hand.
 - Pipe is the length measured on the model plus 10 % for cuts, rounded up to whole feet. Channel has 5 % added.
 - Steel plate and tube is weighed from the model's lugs and pipe supports.
 - Bolt sets count the bolted joints on the skid. The two field connections (system return into the air separator, and the discharge outlet) are bolted by the installer.
-- Fabricated steel (frame, supports, lugs, pipe and flanges) weighs about 545 kg, from the model.
+- Fabricated steel (frame, supports, lugs, pipe and flanges) weighs about 604 kg, from the model.
 
 ## Not on this list
 
