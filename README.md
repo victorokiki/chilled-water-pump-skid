@@ -2,7 +2,7 @@
 
 Design of a duty/standby pump skid for the chilled-water loop of a six-storey office building in Vancouver: pipe sizing, pump head, motor, suction margin and yearly energy, then a 3D model, drawings and a parts list.
 
-> **A design case, not a built project.** The building is invented. Its cooling load is calculated in the building's [HVAC design](../office-hvac-design); the pressure drops of the chiller, coils and valves are typical allowances, not data from selected equipment. The pump curve is generic until a catalogue pump is chosen, and the pumps, motors and valves in the model are envelopes of the right size, not a maker's design. Every assumption is in [`skid/basis.py`](skid/basis.py).
+> **A design case, not a built project.** The building is invented. Its cooling load is calculated in the building's [HVAC design](https://github.com/victorokiki/office-hvac-design); the pressure drops of the chiller, coils and valves are typical allowances, not data from selected equipment. The pump curve is generic until a catalogue pump is chosen, and the pumps, motors and valves in the model are envelopes of the right size, not a maker's design. Every assumption is in [`skid/basis.py`](skid/basis.py).
 
 ![The skid from the front: air separator, suction header, two pumps and the discharge header](cad/render-iso.png)
 
@@ -100,3 +100,7 @@ Not checked: welds, the lugs' own strength against a code (ASME BTH-1), sling an
 - No structural, seismic or vibration-isolation design of the frame.
 - The check valves are drawn as spring checks but costed in the hydraulics as swing checks, which lose more: a conservative stand-in until one is selected.
 - The variable-speed drives are assumed to be wall-mounted near the skid, so they are not on it.
+
+## Licence
+
+Code: MIT, see [LICENSE](LICENSE).
